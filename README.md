@@ -24,7 +24,7 @@ Parse and redact Personally Identifiable Information (PII) and Personal Life Inf
 
 ## Overview
 
-This service reads **HL7 FHIR Bundle** JSON files from the S3 bucket `santosh-ccda-fhir-csv`, detects and redacts PII/PLI fields, and writes a cleaned CSV to `s3://santosh-ccda-fhir-csv/data/<filename>.csv`.
+This service reads **HL7 FHIR Bundle** JSON files from the S3 bucket `bucket-name`, detects and redacts PII/PLI fields, and writes a cleaned CSV to `s3://bucket-name/data/<filename>.csv`.
 
 It has two deployment modes:
 
@@ -37,11 +37,11 @@ It has two deployment modes:
 
 ## How It Works
 
-1. A FHIR JSON file is uploaded to `s3://santosh-ccda-fhir-csv/`
+1. A FHIR JSON file is uploaded to `s3://bucket-name/`
 2. PII/PLI fields are detected using key-name matching (`name`, `birthDate`, `address`, etc.) and regex patterns (SSN, email, phone, etc.)
 3. Detected fields are replaced with `***REDACTED***`
 4. The redacted FHIR bundle is flattened into a clean CSV with one row per clinical resource
-5. The CSV is saved to `s3://santosh-ccda-fhir-csv/data/<stem>.csv`
+5. The CSV is saved to `s3://bucket-name/data/<stem>.csv`
 
 ---
 
@@ -110,7 +110,7 @@ All configuration is read from environment variables or a `.env` file in the pro
 
 | Variable            | Default                 | Description                                            |
 | ------------------- | ----------------------- | ------------------------------------------------------ |
-| `S3_BUCKET`         | `santosh-ccda-fhir-csv` | S3 bucket to read from and write to                    |
+| `S3_BUCKET`         | `bucket_name` | S3 bucket to read from and write to                    |
 | `AWS_PROFILE`       | `None`                  | Named AWS profile to use                               |
 | `AWS_REGION`        | `us-east-1`             | AWS region                                             |
 | `S3_ENDPOINT_URL`   | `None`                  | Override S3 endpoint (e.g. LocalStack)                 |
@@ -123,7 +123,9 @@ All configuration is read from environment variables or a `.env` file in the pro
 ```dotenv
 AWS_REGION=us-east-1
 AWS_PROFILE=my-profile
-S3_BUCKET=santosh-ccda-fhir-csv
+S3_BUCKET=bucket-name
+
+
 
 APP_LOG_LEVEL=INFO
 APP_LOG_FORMAT=text
@@ -146,7 +148,7 @@ Visit `http://localhost:8000/docs` to open the interactive Swagger UI.
 
 ## AWS Lambda (Serverless)
 
-The Lambda `pli-pii-parser` runs in `us-east-1` and is triggered automatically whenever a `.json` file is uploaded to `s3://santosh-ccda-fhir-csv/` (excluding the `data/` prefix).
+The Lambda `pli-pii-parser` runs in `us-east-1` and is triggered automatically whenever a `.json` file is uploaded to `s3://bucket-name/` (excluding the `data/` prefix).
 
 ### Deploy / Update
 
@@ -166,13 +168,13 @@ aws lambda update-function-code \
 Upload any FHIR JSON file to S3 — the Lambda fires automatically:
 
 ```bash
-aws s3 cp myfile.json s3://santosh-ccda-fhir-csv/ --region us-east-1
+aws s3 cp myfile.json s3://bucket-name/ --region us-east-1
 ```
 
 The cleaned CSV will appear at:
 
 ```
-s3://santosh-ccda-fhir-csv/data/myfile.csv
+s3://bucket-name/data/myfile.csv
 ```
 
 ### View logs
@@ -185,7 +187,7 @@ aws logs tail /aws/lambda/pli-pii-parser --follow --region us-east-1
 
 The Lambda uses role `pli-pii-parser-lambda-role` with:
 
-- `s3:GetObject` and `s3:PutObject` on `santosh-ccda-fhir-csv`
+- `s3:GetObject` and `s3:PutObject` on `bucket-name`
 - `logs:CreateLogGroup`, `logs:CreateLogStream`, `logs:PutLogEvents`
 
 ---
@@ -206,7 +208,7 @@ Base URL (local): `http://localhost:8000`
 
 ```json
 {
-  "bucket": "santosh-ccda-fhir-csv",
+  "bucket": "bucket-name",
   "key": "Abdul218_Harris789_b0a06ead-cc42-aa48-dad6-841d4aa679fa.json"
 }
 ```
@@ -215,7 +217,7 @@ Base URL (local): `http://localhost:8000`
 
 ```json
 {
-  "bucket": "santosh-ccda-fhir-csv",
+  "bucket": "bucket-name",
   "key": "Abdul218_Harris789_...",
   "pii_paths": ["entry[0].resource.name", "entry[0].resource.birthDate", ...],
   "total": 42

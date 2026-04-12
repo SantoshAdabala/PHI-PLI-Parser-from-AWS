@@ -1,4 +1,4 @@
-# PLI / PII Parser
+# PHI / PII Parser
 
 Parse and redact Personally Identifiable Information (PII) and Personal Life Information (PHI) from FHIR JSON files stored in AWS S3. Outputs a cleaned CSV containing only clinical data.
 

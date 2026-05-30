@@ -42,8 +42,8 @@ It has two deployment modes:
 
 | Mode | Description |
 | --- | --- |
-| **FastAPI (local)** | REST API at `localhost:8000` — useful for on-demand scanning and inspection |
-| **AWS Lambda (serverless)** | Auto-triggered on every S3 upload — no server required |
+| **FastAPI (local)** | REST API at `localhost:8000` - useful for on-demand scanning and inspection |
+| **AWS Lambda (serverless)** | Auto-triggered on every S3 upload - no server required |
 
 ---
 
